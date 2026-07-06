@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">키즈 런처</string>
+    <string name="accessibility_service_label">키즈 런처 보호 서비스</string>
+    <string name="accessibility_service_description">허용되지 않은 앱이나 시스템 화면으로 이동했을 때 키즈 런처로 돌아오도록 보호합니다.</string>
+</resources>
