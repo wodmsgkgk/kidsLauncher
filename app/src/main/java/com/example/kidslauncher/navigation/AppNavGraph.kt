@@ -35,12 +35,15 @@ data class PinRequest(
 fun AppNavGraph(
     initialRoute: String,
     pendingPinRequest: PinRequest?,
+    returnHomeSignal: Int,
     onPendingPinRequestConsumed: () -> Unit,
     installedAppRepository: InstalledAppRepository,
     allowedAppRepository: AllowedAppRepository,
     pinRepository: PinRepository,
     appLauncher: AppLauncher,
-    lockTaskController: LockTaskController
+    lockTaskController: LockTaskController,
+    onExternalLaunch: () -> Unit,
+    onExitApproved: () -> Unit
 ) {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
@@ -62,6 +65,15 @@ fun AppNavGraph(
         }
     }
 
+    LaunchedEffect(returnHomeSignal) {
+        if (returnHomeSignal > 0 && pinRepository.isPinSet()) {
+            navController.navigate(Routes.Home) {
+                popUpTo(Routes.Home) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = initialRoute
@@ -77,18 +89,21 @@ fun AppNavGraph(
                 onOpenHomeSettings = {
                     scope.launch {
                         allowedAppRepository.grantTemporaryAccess()
+                        onExternalLaunch()
                         appLauncher.openHomeSettings()
                     }
                 },
                 onOpenUsageAccessSettings = {
                     scope.launch {
                         allowedAppRepository.grantTemporaryAccess()
+                        onExternalLaunch()
                         appLauncher.openUsageAccessSettings()
                     }
                 },
                 onOpenAccessibilitySettings = {
                     scope.launch {
                         allowedAppRepository.grantTemporaryAccess()
+                        onExternalLaunch()
                         appLauncher.openAccessibilitySettings()
                     }
                 }
@@ -101,9 +116,15 @@ fun AppNavGraph(
             }
             KidsHomeScreen(
                 apps = homeApps,
-                onAppClick = { app -> appLauncher.launchPackage(app.packageName) },
+                onAppClick = { app ->
+                    onExternalLaunch()
+                    appLauncher.launchPackage(app.packageName)
+                },
                 onSettingsClick = {
                     navController.navigate(Routes.pin(PinPurpose.Settings))
+                },
+                onExitAttempt = {
+                    navController.navigate(Routes.pin(PinPurpose.Exit))
                 }
             )
         }
@@ -137,12 +158,22 @@ fun AppNavGraph(
                             popUpTo(Routes.Home)
                             launchSingleTop = true
                         }
+                    } else if (purpose == PinPurpose.Exit) {
+                        allowedAppRepository.grantTemporaryAccess()
+                        navController.navigate(Routes.Home) {
+                            popUpTo(Routes.Home) { inclusive = true }
+                        }
+                        onExternalLaunch()
+                        onExitApproved()
                     } else {
                         allowedAppRepository.grantTemporaryAccess()
                         navController.navigate(Routes.Home) {
                             popUpTo(Routes.Home) { inclusive = true }
                         }
-                        packageName?.let { appLauncher.launchPackage(it) }
+                        packageName?.let {
+                            onExternalLaunch()
+                            appLauncher.launchPackage(it)
+                        }
                     }
                 },
                 onFailed = {
@@ -174,18 +205,21 @@ fun AppNavGraph(
                 onOpenHomeSettings = {
                     scope.launch {
                         allowedAppRepository.grantTemporaryAccess()
+                        onExternalLaunch()
                         appLauncher.openHomeSettings()
                     }
                 },
                 onOpenUsageAccessSettings = {
                     scope.launch {
                         allowedAppRepository.grantTemporaryAccess()
+                        onExternalLaunch()
                         appLauncher.openUsageAccessSettings()
                     }
                 },
                 onOpenAccessibilitySettings = {
                     scope.launch {
                         allowedAppRepository.grantTemporaryAccess()
+                        onExternalLaunch()
                         appLauncher.openAccessibilitySettings()
                     }
                 },
@@ -213,4 +247,5 @@ object Routes {
 object PinPurpose {
     const val Settings = "settings"
     const val Restricted = "restricted"
+    const val Exit = "exit"
 }

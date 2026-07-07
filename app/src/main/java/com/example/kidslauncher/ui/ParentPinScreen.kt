@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,16 +43,24 @@ fun ParentPinScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    BackHandler(onBack = onBack)
+
     val scope = rememberCoroutineScope()
     var pin by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var submitting by remember { mutableStateOf(false) }
-    val title = if (purpose == "settings") "보호자 설정" else "제한된 화면"
-    val message = if (purpose == "settings") {
-        "설정으로 들어가려면 보호자 PIN을 입력해 주세요."
-    } else {
-        val target = packageName?.takeIf { it.isNotBlank() } ?: "요청한 화면"
-        "$target 접근을 일시 허용하려면 보호자 PIN을 입력해 주세요."
+    val title = when (purpose) {
+        "settings" -> "보호자 설정"
+        "exit" -> "키즈 런처 종료"
+        else -> "제한된 화면"
+    }
+    val message = when (purpose) {
+        "settings" -> "설정으로 들어가려면 보호자 PIN을 입력해 주세요."
+        "exit" -> "키즈 런처를 벗어나려면 보호자 PIN을 입력해 주세요."
+        else -> {
+            val target = packageName?.takeIf { it.isNotBlank() } ?: "요청한 화면"
+            "$target 접근을 일시 허용하려면 보호자 PIN을 입력해 주세요."
+        }
     }
 
     Scaffold(

@@ -35,6 +35,22 @@ class AppLauncher(context: Context) {
         startIntent(intent)
     }
 
+    fun returnToKidsHome() {
+        val intent = Intent(appContext, MainActivity::class.java).apply {
+            action = ACTION_RETURN_HOME
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        appContext.startActivity(intent)
+    }
+
+    fun openPinForExit() {
+        val intent = Intent(appContext, MainActivity::class.java).apply {
+            action = ACTION_EXIT_REQUEST
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        appContext.startActivity(intent)
+    }
+
     fun openPinForRestrictedPackage(packageName: String) {
         val intent = Intent(appContext, MainActivity::class.java).apply {
             action = ACTION_RESTRICTED_PACKAGE
@@ -59,6 +75,8 @@ class AppLauncher(context: Context) {
     }
 
     companion object {
+        const val ACTION_RETURN_HOME = "com.example.kidslauncher.action.RETURN_HOME"
+        const val ACTION_EXIT_REQUEST = "com.example.kidslauncher.action.EXIT_REQUEST"
         const val ACTION_RESTRICTED_PACKAGE = "com.example.kidslauncher.action.RESTRICTED_PACKAGE"
         const val EXTRA_RESTRICTED_PACKAGE = "restricted_package"
     }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,8 +38,11 @@ fun KidsHomeScreen(
     apps: List<AppInfo>,
     onAppClick: (AppInfo) -> Unit,
     onSettingsClick: () -> Unit,
+    onExitAttempt: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    BackHandler(onBack = onExitAttempt)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
